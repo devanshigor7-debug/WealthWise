@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WealthWise — Goal-Based Investment Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --surface3: #212d42;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: rgba(201,168,76,0.15);
+  --text: #f0f4ff;
+  --text2: #8899bb;
+  --text3: #4d5f80;
+  --blue: #3b82f6;
+  --blue-dim: rgba(59,130,246,0.15);
+  --green: #10b981;
+  --green-dim: rgba(16,185,129,0.12);
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius: 12px;
+  --radius-lg: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,14,26,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-brand { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--gold); letter-spacing: -0.3px; }
+.nav-brand span { color: var(--text2); font-size: 13px; font-family: var(--font-body); font-weight: 300; margin-left: 10px; }
+.nav-links { display: flex; gap: 4px; }
+.nav-btn {
+  padding: 7px 16px; border-radius: 8px; font-size: 13px; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.2s; border: none; font-weight: 400;
+}
+.nav-btn.ghost { background: transparent; color: var(--text2); }
+.nav-btn.ghost:hover { background: var(--surface2); color: var(--text); }
+.nav-btn.primary { background: var(--gold); color: #0a0e1a; font-weight: 500; }
+.nav-btn.primary:hover { background: var(--gold-light); }
+
+/* HERO */
+.hero {
+  padding: 80px 32px 64px;
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.3);
+  color: var(--gold); font-size: 12px; font-weight: 500; letter-spacing: 0.8px;
+  padding: 6px 14px; border-radius: 99px; margin-bottom: 24px; text-transform: uppercase;
+}
+.hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.hero h1 {
+  font-family: var(--font-display); font-size: 52px; font-weight: 600;
+  line-height: 1.1; letter-spacing: -1px; margin-bottom: 20px; color: var(--text);
+}
+.hero h1 em { font-style: normal; color: var(--gold); }
+.hero p { color: var(--text2); font-size: 16px; line-height: 1.7; margin-bottom: 36px; font-weight: 300; }
+.hero-actions { display: flex; gap: 12px; align-items: center; }
+.btn {
+  padding: 12px 24px; border-radius: 10px; font-size: 14px; font-weight: 500;
+  font-family: var(--font-body); cursor: pointer; transition: all 0.2s; border: none;
+}
+.btn-gold { background: var(--gold); color: #0a0e1a; }
+.btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); }
+.btn-outline { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.hero-visual {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px; position: relative;
+}
+.mini-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 12px;
+}
+.mini-card:last-child { margin-bottom: 0; }
+.mini-card-row { display: flex; justify-content: space-between; align-items: center; }
+.mini-label { font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.mini-val { font-size: 20px; font-weight: 500; color: var(--text); font-family: var(--font-mono); }
+.mini-val.gold { color: var(--gold); }
+.mini-progress { height: 4px; background: var(--surface3); border-radius: 99px; margin-top: 10px; }
+.mini-progress-fill { height: 100%; border-radius: 99px; background: var(--gold); }
+.mini-badge {
+  font-size: 11px; padding: 3px 10px; border-radius: 99px; font-weight: 500;
+}
+.badge-blue { background: var(--blue-dim); color: #93c5fd; }
+.badge-green { background: var(--green-dim); color: #6ee7b7; }
+.badge-gold { background: var(--gold-dim); color: var(--gold); }
+
+/* STATS BAR */
+.stats-bar {
+  background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 28px 32px;
+}
+.stats-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
+}
+.stat-item { text-align: center; }
+.stat-num { font-size: 32px; font-weight: 600; font-family: var(--font-display); color: var(--gold); }
+.stat-desc { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+/* MAIN APP */
+.app { max-width: 1100px; margin: 0 auto; padding: 48px 32px; }
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.section-title { font-family: var(--font-display); font-size: 26px; font-weight: 600; }
+.section-title span { color: var(--text3); font-size: 14px; font-family: var(--font-body); font-weight: 400; margin-left: 12px; }
+
+/* SUMMARY METRICS */
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+.metric-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 22px;
+}
+.metric-icon { font-size: 22px; margin-bottom: 12px; }
+.metric-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.metric-val { font-size: 24px; font-weight: 500; font-family: var(--font-mono); color: var(--text); }
+.metric-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* CHARTS ROW */
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+.chart-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px;
+}
+.chart-card-title { font-size: 14px; font-weight: 500; color: var(--text2); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+.chart-wrap { position: relative; width: 100%; height: 220px; }
+
+/* GOALS GRID */
+.goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px; }
+.goal-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 22px; position: relative; overflow: hidden;
+  transition: border-color 0.2s;
+}
+.goal-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.goal-card.retirement::before { background: var(--blue); }
+.goal-card.house::before { background: var(--green); }
+.goal-card.education::before { background: var(--gold); }
+.goal-card.travel::before { background: var(--purple); }
+.goal-card.emergency::before { background: var(--red); }
+.goal-card.other::before { background: var(--text3); }
+.goal-card:hover { border-color: var(--border2); }
+.goal-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.goal-icon { font-size: 28px; }
+.goal-type-badge {
+  font-size: 11px; padding: 4px 10px; border-radius: 99px;
+  font-weight: 500; text-transform: capitalize;
+}
+.goal-card.retirement .goal-type-badge { background: var(--blue-dim); color: #93c5fd; }
+.goal-card.house .goal-type-badge { background: var(--green-dim); color: #6ee7b7; }
+.goal-card.education .goal-type-badge { background: var(--gold-dim); color: var(--gold); }
+.goal-card.travel .goal-type-badge { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+.goal-card.emergency .goal-type-badge { background: rgba(239,68,68,0.12); color: #fca5a5; }
+.goal-card.other .goal-type-badge { background: var(--surface3); color: var(--text2); }
+.goal-name { font-size: 17px; font-weight: 500; margin-bottom: 4px; color: var(--text); }
+.goal-timeline { font-size: 12px; color: var(--text3); }
+.goal-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.gm { background: var(--surface2); border-radius: 8px; padding: 12px 14px; }
+.gm-label { font-size: 11px; color: var(--text3); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+.gm-val { font-size: 16px; font-weight: 500; font-family: var(--font-mono); color: var(--text); }
+.gm-val.highlight { color: var(--gold); }
+.goal-progress-wrap { margin-top: 14px; }
+.progress-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+.progress-bar { height: 4px; background: var(--surface3); border-radius: 99px; }
+.progress-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+.goal-alloc { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.alloc-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; }
+.alloc-bar-wrap { display: flex; height: 6px; border-radius: 99px; overflow: hidden; gap: 2px; }
+.ab { height: 100%; border-radius: 2px; }
+.alloc-legend { display: flex; gap: 14px; margin-top: 8px; }
+.al-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+.al-dot { width: 8px; height: 8px; border-radius: 2px; }
+.goal-delete {
+  position: absolute; top: 14px; right: 14px;
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-size: 18px; padding: 4px; border-radius: 6px; transition: all 0.15s; line-height: 1;
+}
+.goal-delete:hover { background: rgba(239,68,68,0.12); color: #fca5a5; }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center; padding: 80px 40px;
+  border: 1px dashed var(--border2); border-radius: var(--radius-lg);
+  margin-bottom: 32px;
+}
+.empty-icon { font-size: 56px; margin-bottom: 20px; opacity: 0.4; }
+.empty-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--text2); margin-bottom: 10px; }
+.empty-desc { font-size: 14px; color: var(--text3); margin-bottom: 28px; }
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+  z-index: 200; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 32px; width: 100%; max-width: 520px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 28px; }
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: 12px; color: var(--text2); font-weight: 500; margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-input, .form-select {
+  width: 100%; padding: 11px 14px; border-radius: 9px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  color: var(--text); font-family: var(--font-body); font-size: 14px;
+  transition: border-color 0.2s; outline: none;
+}
+.form-input:focus, .form-select:focus { border-color: var(--gold); }
+.form-select option { background: var(--surface2); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 28px; }
+.btn-cancel {
+  padding: 11px 22px; border-radius: 9px; background: var(--surface2);
+  border: 1px solid var(--border); color: var(--text2); font-size: 14px;
+  font-family: var(--font-body); cursor: pointer;
+}
+.btn-cancel:hover { border-color: var(--border2); color: var(--text); }
+.btn-submit {
+  padding: 11px 24px; border-radius: 9px; background: var(--gold);
+  color: #0a0e1a; font-size: 14px; font-weight: 500;
+  font-family: var(--font-body); cursor: pointer; border: none; transition: all 0.2s;
+}
+.btn-submit:hover { background: var(--gold-light); }
+
+/* RISK SELECTOR */
+.risk-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+.risk-option { display: none; }
+.risk-label {
+  display: block; padding: 10px 12px; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--border2); text-align: center; transition: all 0.2s;
+}
+.risk-option:checked + .risk-label {
+  border-color: var(--gold); background: var(--gold-dim); color: var(--gold);
+}
+.risk-label-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.risk-label-sub { font-size: 11px; color: var(--text3); }
+.risk-option:checked + .risk-label .risk-label-title { color: var(--gold); }
+.risk-option:checked + .risk-label .risk-label-sub { color: var(--gold-light); }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border); padding: 32px;
+  text-align: center; color: var(--text3); font-size: 13px; margin-top: 32px;
+}
+footer a { color: var(--gold); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 32px; right: 32px; z-index: 500;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-left: 3px solid var(--gold); border-radius: 10px;
+  padding: 14px 20px; font-size: 14px; color: var(--text);
+  transform: translateY(80px); opacity: 0; transition: all 0.3s;
+  pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* HOW IT WORKS */
+.how-section { margin-bottom: 48px; }
+.how-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.how-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px;
+}
+.how-num { font-family: var(--font-display); font-size: 40px; color: var(--gold); opacity: 0.4; font-weight: 600; margin-bottom: 8px; line-height: 1; }
+.how-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.how-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* TECH STACK BADGE */
+.stack-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 40px; }
+.stack-badge {
+  font-size: 12px; padding: 5px 12px; border-radius: 99px;
+  background: var(--surface2); border: 1px solid var(--border); color: var(--text2);
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 768px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 20px 32px; }
+  .hero h1 { font-size: 36px; }
+  .hero-visual { display: none; }
+  .stats-inner { grid-template-columns: repeat(2,1fr); }
+  .metrics-grid { grid-template-columns: repeat(2,1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+  .how-grid { grid-template-columns: 1fr; }
+  .app { padding: 32px 20px; }
+  nav { padding: 0 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">WealthWise <span>Investment Planner</span></div>
+  <div class="nav-links">
+    <button class="nav-btn ghost" onclick="scrollToApp()">Dashboard</button>
+    <button class="nav-btn primary" onclick="openModal()">+ Add Goal</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-tag">Smart Financial Planning</div>
+    <h1>Plan your wealth,<br /><em>goal by goal.</em></h1>
+    <p>Set financial goals, calculate the exact SIP required, track your progress, and visualize your path to financial independence — all in one place.</p>
+    <div class="hero-actions">
+      <button class="btn btn-gold" onclick="openModal()">Start planning free</button>
+      <button class="btn btn-outline" onclick="loadDemo()">View demo</button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="mini-card">
+      <div class="mini-card-row">
+        <div><div class="mini-label">Retirement corpus</div><div class="mini-val gold">₹3.2 Cr</div></div>
+        <span class="mini-badge badge-blue">25 yrs</span>
+      </div>
+      <div class="mini-progress"><div class="mini-progress-fill" style="width:18%"></div></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-row">
+        <div><div class="mini-label">Monthly SIP needed</div><div class="mini-val">₹14,820</div></div>
+        <span class="mini-badge badge-green">On track</span>
+      </div>
+      <div class="mini-progress"><div class="mini-progress-fill" style="width:65%;background:#10b981"></div></div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-card-row">
+        <div><div class="mini-label">House down payment</div><div class="mini-val gold">₹25 L</div></div>
+        <span class="mini-badge badge-gold">5 yrs</span>
+      </div>
+      <div class="mini-progress"><div class="mini-progress-fill" style="width:42%"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-num">₹0</div><div class="stat-desc">Total corpus planned</div></div>
+    <div class="stat-item"><div class="stat-num" id="stat-sip">₹0</div><div class="stat-desc">Monthly SIP required</div></div>
+    <div class="stat-item"><div class="stat-num" id="stat-goals">0</div><div class="stat-desc">Active goals</div></div>
+    <div class="stat-item"><div class="stat-num" id="stat-years">–</div><div class="stat-desc">Earliest goal in</div></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<main class="app" id="app-section">
+
+  <!-- HOW IT WORKS -->
+  <div class="how-section" id="how-section">
+    <div class="section-header" style="margin-bottom:20px;">
+      <div class="section-title">How it works</div>
+    </div>
+    <div class="how-grid">
+      <div class="how-card"><div class="how-num">01</div><div class="how-title">Set a goal</div><div class="how-desc">Define what you're saving for — retirement, a house, education, travel — with a target amount and timeline.</div></div>
+      <div class="how-card"><div class="how-num">02</div><div class="how-title">Get your SIP</div><div class="how-desc">We calculate the exact monthly SIP needed using compound interest formulas, accounting for what you've already invested.</div></div>
+      <div class="how-card"><div class="how-num">03</div><div class="how-title">Track & grow</div><div class="how-desc">Monitor progress across all goals in one dashboard with visual charts, allocation breakdowns, and growth projections.</div></div>
+    </div>
+  </div>
+
+  <!-- TECH STACK -->
+  <div id="tech-section" style="display:none;margin-bottom:32px;">
+    <div class="section-title" style="margin-bottom:12px;">Built with</div>
+    <div class="stack-bar">
+      <span class="stack-badge">Vanilla JS</span>
+      <span class="stack-badge">Chart.js 4</span>
+      <span class="stack-badge">CSS Variables</span>
+      <span class="stack-badge">localStorage</span>
+      <span class="stack-badge">Financial Math (SIP/FV)</span>
+      <span class="stack-badge">Responsive Design</span>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics-grid" id="metrics-grid" style="display:none;">
+    <div class="metric-card">
+      <div class="metric-icon">🎯</div>
+      <div class="metric-label">Total corpus target</div>
+      <div class="metric-val" id="m-target">₹0</div>
+      <div class="metric-sub">Across all goals</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">📈</div>
+      <div class="metric-label">Monthly SIP</div>
+      <div class="metric-val" id="m-sip">₹0</div>
+      <div class="metric-sub">Total required per month</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">💰</div>
+      <div class="metric-label">Already invested</div>
+      <div class="metric-val" id="m-invested">₹0</div>
+      <div class="metric-sub">Current portfolio value</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon">⏳</div>
+      <div class="metric-label">Avg. return rate</div>
+      <div class="metric-val" id="m-rate">0%</div>
+      <div class="metric-sub">Blended across goals</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row" id="charts-row" style="display:none;">
+    <div class="chart-card">
+      <div class="chart-card-title">Projected corpus growth</div>
+      <div class="chart-wrap"><canvas id="growth-chart" role="img" aria-label="Line chart of projected portfolio growth over time">Growth projection.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Allocation by goal</div>
+      <div class="chart-wrap"><canvas id="alloc-chart" role="img" aria-label="Donut chart of SIP allocation by goal">SIP allocation.</canvas></div>
+    </div>
+  </div>
+
+  <!-- GOALS SECTION -->
+  <div class="section-header">
+    <div class="section-title">Your goals <span id="goal-count-label"></span></div>
+    <button class="btn btn-gold" onclick="openModal()">+ Add goal</button>
+  </div>
+
+  <div id="empty-state" class="empty-state">
+    <div class="empty-icon">🗺️</div>
+    <div class="empty-title">No goals yet</div>
+    <div class="empty-desc">Add your first financial goal and we'll calculate exactly how much you need to invest each month.</div>
+    <button class="btn btn-gold" onclick="openModal()">Add your first goal</button>
+  </div>
+
+  <div class="goals-grid" id="goals-grid"></div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>WealthWise — Goal-Based Investment Planner &nbsp;·&nbsp; Built with vanilla JS + Chart.js</p>
+  <p style="margin-top:8px;">Returns are indicative. Equity investments are subject to market risk. <a href="#">Disclaimer</a></p>
+</footer>
+
+<!-- ADD GOAL MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Add a financial goal</div>
+    <div class="modal-sub">We'll calculate the SIP and lump sum needed to reach it.</div>
+
+    <div class="form-group">
+      <label class="form-label">Goal name</label>
+      <input class="form-input" id="f-name" type="text" placeholder="e.g. Daughter's college fund" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Goal type</label>
+        <select class="form-select" id="f-type">
+          <option value="retirement">🏦 Retirement</option>
+          <option value="house">🏠 Buy a house</option>
+          <option value="education">🎓 Education</option>
+          <option value="travel">✈️ Travel</option>
+          <option value="emergency">🛡️ Emergency fund</option>
+          <option value="other">⭐ Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target amount (₹)</label>
+        <input class="form-input" id="f-target" type="number" placeholder="e.g. 5000000" min="1000" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Years to goal</label>
+        <input class="form-input" id="f-years" type="number" placeholder="e.g. 10" min="1" max="40" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Expected return (% p.a.)</label>
+        <input class="form-input" id="f-return" type="number" placeholder="e.g. 12" min="1" max="30" step="0.5" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Already invested (₹) — optional</label>
+      <input class="form-input" id="f-invested" type="number" placeholder="0" min="0" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Risk profile</label>
+      <div class="risk-grid">
+        <div>
+          <input type="radio" name="risk" id="r-conservative" value="conservative" class="risk-option" />
+          <label for="r-conservative" class="risk-label">
+            <div class="risk-label-title">Conservative</div>
+            <div class="risk-label-sub">40% equity</div>
+          </label>
+        </div>
+        <div>
+          <input type="radio" name="risk" id="r-moderate" value="moderate" class="risk-option" checked />
+          <label for="r-moderate" class="risk-label">
+            <div class="risk-label-title">Moderate</div>
+            <div class="risk-label-sub">60% equity</div>
+          </label>
+        </div>
+        <div>
+          <input type="radio" name="risk" id="r-aggressive" value="aggressive" class="risk-option" />
+          <label for="r-aggressive" class="risk-label">
+            <div class="risk-label-title">Aggressive</div>
+            <div class="risk-label-sub">80% equity</div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitGoal()">Calculate & add goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const ALLOC = {
+  conservative: { equity: 40, debt: 45, gold: 15 },
+  moderate:     { equity: 60, debt: 30, gold: 10 },
+  aggressive:   { equity: 80, debt: 15, gold: 5 }
+};
+const ICONS = { retirement:'🏦', house:'🏠', education:'🎓', travel:'✈️', emergency:'🛡️', other:'⭐' };
+const COLORS = { retirement:'#3b82f6', house:'#10b981', education:'#c9a84c', travel:'#8b5cf6', emergency:'#ef4444', other:'#888780' };
+
+let goals = JSON.parse(localStorage.getItem('ww-goals') || '[]');
+let growthChart = null, allocChart = null;
+
+function saveGoals() { localStorage.setItem('ww-goals', JSON.stringify(goals)); }
+
+function fmt(n) {
+  n = Math.round(n);
+  if (n >= 10000000) return '₹' + (n/10000000).toFixed(2) + ' Cr';
+  if (n >= 100000)   return '₹' + (n/100000).toFixed(1) + ' L';
+  if (n >= 1000)     return '₹' + (n/1000).toFixed(1) + 'K';
+  return '₹' + n.toLocaleString('en-IN');
+}
+
+function calcSIP(target, years, rate, invested) {
+  const n = years * 12;
+  const r = rate / 100 / 12;
+  const fv = invested * Math.pow(1 + r, n);
+  const rem = Math.max(0, target - fv);
+  if (r === 0) return rem / n;
+  return rem * r / (Math.pow(1 + r, n) - 1);
+}
+
+function calcLump(target, years, rate, invested) {
+  const r = rate / 100;
+  return Math.max(0, target / Math.pow(1 + r, years) - invested);
+}
+
+function openModal() {
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('f-name').focus();
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function submitGoal() {
+  const name = document.getElementById('f-name').value.trim();
+  const type = document.getElementById('f-type').value;
+  const target = parseFloat(document.getElementById('f-target').value);
+  const years = parseFloat(document.getElementById('f-years').value);
+  const ret = parseFloat(document.getElementById('f-return').value);
+  const invested = parseFloat(document.getElementById('f-invested').value) || 0;
+  const risk = document.querySelector('input[name="risk"]:checked').value;
+
+  if (!name || !target || !years || !ret) { showToast('Please fill all required fields'); return; }
+  if (years < 1 || years > 40) { showToast('Years must be between 1 and 40'); return; }
+
+  const sip = calcSIP(target, years, ret, invested);
+  const lump = calcLump(target, years, ret, invested);
+  const presentVal = target / Math.pow(1 + ret/100, years);
+  const progress = invested > 0 ? Math.min(100, Math.round((invested / presentVal) * 100)) : 0;
+
+  goals.push({ id: Date.now(), name, type, target, years, ret, invested, risk, sip, lump, progress });
+  saveGoals();
+  render();
+  closeModal();
+  showToast('Goal added successfully!');
+
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-target').value = '';
+  document.getElementById('f-years').value = '';
+  document.getElementById('f-return').value = '';
+  document.getElementById('f-invested').value = '';
+}
+
+function deleteGoal(id) {
+  goals = goals.filter(g => g.id !== id);
+  saveGoals(); render(); showToast('Goal removed');
+}
+
+function scrollToApp() { document.getElementById('app-section').scrollIntoView({ behavior: 'smooth' }); }
+
+function loadDemo() {
+  goals = [
+    { id: 1, name: 'Early retirement', type: 'retirement', target: 30000000, years: 25, ret: 12, invested: 500000, risk: 'aggressive',
+      sip: calcSIP(30000000, 25, 12, 500000), lump: calcLump(30000000, 25, 12, 500000), progress: 8 },
+    { id: 2, name: 'Own a home in Bengaluru', type: 'house', target: 2500000, years: 5, ret: 10, invested: 150000, risk: 'moderate',
+      sip: calcSIP(2500000, 5, 10, 150000), lump: calcLump(2500000, 5, 10, 150000), progress: 22 },
+    { id: 3, name: "Son's MBA abroad", type: 'education', target: 8000000, years: 12, ret: 11, invested: 200000, risk: 'moderate',
+      sip: calcSIP(8000000, 12, 11, 200000), lump: calcLump(8000000, 12, 11, 200000), progress: 12 },
+    { id: 4, name: 'Europe trip', type: 'travel', target: 500000, years: 3, ret: 8, invested: 50000, risk: 'conservative',
+      sip: calcSIP(500000, 3, 8, 50000), lump: calcLump(500000, 3, 8, 50000), progress: 31 }
+  ];
+  saveGoals(); render(); showToast('Demo goals loaded!');
+}
+
+function render() {
+  const grid = document.getElementById('goals-grid');
+  const empty = document.getElementById('empty-state');
+  const howSection = document.getElementById('how-section');
+  const metricsGrid = document.getElementById('metrics-grid');
+  const chartsRow = document.getElementById('charts-row');
+  const techSection = document.getElementById('tech-section');
+
+  if (goals.length === 0) {
+    empty.style.display = 'block';
+    grid.innerHTML = '';
+    howSection.style.display = 'block';
+    metricsGrid.style.display = 'none';
+    chartsRow.style.display = 'none';
+    techSection.style.display = 'none';
+    document.getElementById('goal-count-label').textContent = '';
+    updateStats();
+    return;
+  }
+
+  empty.style.display = 'none';
+  howSection.style.display = 'none';
+  metricsGrid.style.display = 'grid';
+  chartsRow.style.display = 'grid';
+  techSection.style.display = 'block';
+  document.getElementById('goal-count-label').textContent = `(${goals.length})`;
+
+  grid.innerHTML = '';
+  goals.forEach(g => {
+    const alloc = ALLOC[g.risk];
+    const card = document.createElement('div');
+    card.className = `goal-card ${g.type}`;
+    card.innerHTML = `
+      <button class="goal-delete" onclick="deleteGoal(${g.id})" aria-label="Delete goal">✕</button>
+      <div class="goal-card-header">
+        <div>
+          <div class="goal-name">${g.name}</div>
+          <div class="goal-timeline">${g.years} year${g.years>1?'s':''} · ${g.ret}% p.a. · ${g.risk}</div>
+        </div>
+        <span class="goal-type-badge">${g.type}</span>
+      </div>
+      <div class="goal-metrics">
+        <div class="gm"><div class="gm-label">Monthly SIP</div><div class="gm-val highlight">${fmt(g.sip)}</div></div>
+        <div class="gm"><div class="gm-label">Target corpus</div><div class="gm-val">${fmt(g.target)}</div></div>
+        <div class="gm"><div class="gm-label">Lump sum alt.</div><div class="gm-val">${fmt(g.lump)}</div></div>
+        <div class="gm"><div class="gm-label">Invested so far</div><div class="gm-val">${fmt(g.invested)}</div></div>
+      </div>
+      ${g.invested > 0 ? `
+      <div class="goal-progress-wrap">
+        <div class="progress-row"><span>${g.progress}% of present value reached</span><span>${fmt(g.invested)}</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${g.progress}%;background:${COLORS[g.type]};"></div></div>
+      </div>` : ''}
+      <div class="goal-alloc">
+        <div class="alloc-label">Allocation — ${g.risk} profile</div>
+        <div class="alloc-bar-wrap">
+          <div class="ab" style="width:${alloc.equity}%;background:#3b82f6;"></div>
+          <div class="ab" style="width:${alloc.debt}%;background:#10b981;"></div>
+          <div class="ab" style="width:${alloc.gold}%;background:#c9a84c;"></div>
+        </div>
+        <div class="alloc-legend">
+          <span class="al-item"><span class="al-dot" style="background:#3b82f6;"></span>Equity ${alloc.equity}%</span>
+          <span class="al-item"><span class="al-dot" style="background:#10b981;"></span>Debt ${alloc.debt}%</span>
+          <span class="al-item"><span class="al-dot" style="background:#c9a84c;"></span>Gold ${alloc.gold}%</span>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  updateStats();
+  updateMetrics();
+  updateCharts();
+}
+
+function updateStats() {
+  const totalSIP = goals.reduce((s,g) => s + g.sip, 0);
+  const totalTarget = goals.reduce((s,g) => s + g.target, 0);
+  const minYears = goals.length ? Math.min(...goals.map(g => g.years)) : null;
+
+  document.querySelector('.stats-inner .stat-item:first-child .stat-num').textContent = fmt(totalTarget);
+  document.getElementById('stat-sip').textContent = fmt(totalSIP);
+  document.getElementById('stat-goals').textContent = goals.length;
+  document.getElementById('stat-years').textContent = minYears ? minYears + ' yrs' : '–';
+}
+
+function updateMetrics() {
+  const totalTarget = goals.reduce((s,g) => s + g.target, 0);
+  const totalSIP = goals.reduce((s,g) => s + g.sip, 0);
+  const totalInvested = goals.reduce((s,g) => s + g.invested, 0);
+  const avgRate = goals.length ? (goals.reduce((s,g) => s + g.ret, 0) / goals.length) : 0;
+  document.getElementById('m-target').textContent = fmt(totalTarget);
+  document.getElementById('m-sip').textContent = fmt(totalSIP);
+  document.getElementById('m-invested').textContent = fmt(totalInvested);
+  document.getElementById('m-rate').textContent = avgRate.toFixed(1) + '%';
+}
+
+function updateCharts() {
+  if (growthChart) { growthChart.destroy(); growthChart = null; }
+  if (allocChart) { allocChart.destroy(); allocChart = null; }
+
+  const maxYears = Math.max(...goals.map(g => g.years));
+  const years = Array.from({ length: maxYears + 1 }, (_, i) => i);
+  const datasets = goals.map(g => {
+    const r = g.ret / 100 / 12;
+    const data = years.map(yr => {
+      const n = yr * 12;
+      const sipV = r === 0 ? g.sip * n : g.sip * (Math.pow(1+r,n)-1) / r;
+      const lumpV = g.invested * Math.pow(1+r,n);
+      return Math.round(sipV + lumpV);
+    });
+    return {
+      label: g.name.length > 16 ? g.name.slice(0,16)+'…' : g.name,
+      data, borderColor: COLORS[g.type],
+      backgroundColor: COLORS[g.type] + '18',
+      fill: true, tension: 0.4, borderWidth: 2,
+      pointRadius: 0, pointHoverRadius: 5
+    };
+  });
+
+  const gc = document.getElementById('growth-chart').getContext('2d');
+  growthChart = new Chart(gc, {
+    type: 'line',
+    data: { labels: years.map(y => 'Yr ' + y), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { color: '#8899bb', font: { size: 11 }, boxWidth: 10, padding: 10 } }
+      },
+      scales: {
+        y: { ticks: { color: '#4d5f80', callback: v => fmt(v), font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false } },
+        x: { ticks: { color: '#4d5f80', font: { size: 10 }, maxTicksLimit: 8 }, grid: { display: false }, border: { display: false } }
+      }
+    }
+  });
+
+  const ac = document.getElementById('alloc-chart').getContext('2d');
+  allocChart = new Chart(ac, {
+    type: 'doughnut',
+    data: {
+      labels: goals.map(g => g.name.length > 14 ? g.name.slice(0,14)+'…' : g.name),
+      datasets: [{
+        data: goals.map(g => Math.round(g.sip)),
+        backgroundColor: goals.map(g => COLORS[g.type] + 'CC'),
+        borderColor: goals.map(g => COLORS[g.type]),
+        borderWidth: 1, hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '64%',
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { color: '#8899bb', font: { size: 11 }, boxWidth: 10, padding: 10 } }
+      }
+    }
+  });
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+render();
+</script>
+</body>
+</html>
